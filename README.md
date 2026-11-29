@@ -12,6 +12,8 @@
 </picture>
 </a>
 
+<br>
+
 <p align="center">
   <a href="https://pulpnotes.com">Pulp</a> ·
   <a href="https://devpost.com/software/bioscope">Bioscope</a> ·
