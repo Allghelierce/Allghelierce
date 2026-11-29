@@ -1,21 +1,16 @@
-### Featured
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="dark_mode.svg">
+  <source media="(prefers-color-scheme: light)" srcset="light_mode.svg">
+  <img alt="Cesar Villegas, Data Science at UC San Diego. Projects: Pulp, Bioscope, Skein, Rotorscope, Penumbra, Agent Courtroom, Nialink." src="dark_mode.svg">
+</picture>
 
-- 🍊 **[Pulp](https://pulpnotes.com)**: a gamified note-taking app with a built-in AI tutor
-
-  <a href="https://pulpnotes.com"><img src="assets/pulp.png" alt="Pulp: a lined notebook page of midterm notes, with a focus timer growing a seed beside it" width="600"></a>
-
-- 🪴 **[Bioscope](https://devpost.com/software/bioscope)**: turns 432K iNaturalist observations into ecosystem risk insights. 🏆 1st place, DataHacks 2026 · [code](https://github.com/Allghelierce/Bioscope)
-
-- ⛓️ **[Nialink](https://devpost.com/software/nialink)**: a Discord bot that semantically indexes data across sources with AI
-
-- 🦅 **[Skein](https://devpost.com/software/skein)**: a self-healing drone-swarm mesh with a real-time ML intrusion detector · [code](https://github.com/Allghelierce/Skein)
-
-- 🦉 **[Rotorscope](https://github.com/Allghelierce/Rotorscope)**: night vision for drone firmware. Scans PX4 and ArduPilot builds for leaked keys, risky configs and known CVEs without running them
-
-- 🚀 **[Penumbra](https://penumbra-flame.vercel.app)**: a rocket-design learning tool. Change a real rocket by dragging and see every number against the real one · [code](https://github.com/Allghelierce/Penumbra)
-
-- ⚖️ **[Agent Courtroom](https://agent-courtroom.vercel.app)**: AI agents that go off track get put on trial by a prosecutor, defense and judge · [code](https://github.com/Allghelierce/Agent-Courtroom)
-
-**Stack:** TypeScript · Next.js · React · Python · Supabase
-
-[cesarvillegas.me](https://cesarvillegas.me)
+<p align="center">
+  <a href="https://pulpnotes.com">Pulp</a> ·
+  <a href="https://devpost.com/software/bioscope">Bioscope</a> ·
+  <a href="https://devpost.com/software/skein">Skein</a> ·
+  <a href="https://github.com/Allghelierce/Rotorscope">Rotorscope</a> ·
+  <a href="https://penumbra-flame.vercel.app">Penumbra</a> ·
+  <a href="https://agent-courtroom.vercel.app">Agent Courtroom</a> ·
+  <a href="https://devpost.com/software/nialink">Nialink</a> ·
+  <a href="https://cesarvillegas.me">cesarvillegas.me</a>
+</p>
