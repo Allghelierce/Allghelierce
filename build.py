@@ -30,7 +30,7 @@ def fetch_stats():
 
 # ---------- ASCII orange ----------
 
-ROWS, COLS = 26, 40
+ROWS, COLS = 24, 40
 RAMP = " .`':;!|jk%M@"  # sparse -> dense
 
 
@@ -46,7 +46,7 @@ def orange_art():
     Works in "char-width units": x = column, y = row * ASPECT, so circles come out round.
     """
     ASPECT = 2.2  # a character cell is about 2.2x taller than wide
-    ox, oy, R = 20.0, 24.0 * ASPECT - 17.5, 17.5  # orange centre and radius
+    ox, oy, R = 20.0, 22.0 * ASPECT - 17.5, 17.5  # orange centre and radius
     L = (-0.5, -0.62, 0.6)
     ln = math.sqrt(sum(v * v for v in L))
     L = tuple(v / ln for v in L)
