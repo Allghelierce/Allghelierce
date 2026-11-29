@@ -7,7 +7,6 @@ import json
 import math
 import os
 import urllib.request
-from datetime import date, datetime
 from html import escape
 
 USER = "Allghelierce"
@@ -15,9 +14,7 @@ USER = "Allghelierce"
 # ---------- stats ----------
 
 QUERY = """query($login: String!) { user(login: $login) {
-  createdAt
-  repositories(ownerAffiliations: OWNER, privacy: PUBLIC) { totalCount }
-  contributionsCollection { totalCommitContributions contributionCalendar { totalContributions } }
+  contributionsCollection { contributionCalendar { totalContributions } }
 } }"""
 
 
@@ -28,24 +25,7 @@ def fetch_stats():
         headers={"Authorization": f"bearer {os.environ['GITHUB_TOKEN']}", "User-Agent": "profile-readme"},
     )
     u = json.load(urllib.request.urlopen(req))["data"]["user"]
-    c = u["contributionsCollection"]
-    return {
-        "created": datetime.fromisoformat(u["createdAt"].replace("Z", "+00:00")).date(),
-        "repos": u["repositories"]["totalCount"],
-        "contributions": c["contributionCalendar"]["totalContributions"],
-        "commits": c["totalCommitContributions"],
-    }
-
-
-def uptime(start, today):
-    months = (today.year - start.year) * 12 + today.month - start.month
-    if today.day < start.day:
-        months -= 1
-    anchor_y, anchor_m = start.year + (start.month - 1 + months) // 12, (start.month - 1 + months) % 12 + 1
-    days = (today - date(anchor_y, anchor_m, min(start.day, 28))).days
-    years, months = divmod(months, 12)
-    parts = ([f"{years} yr"] if years else []) + [f"{months} mo", f"{days} d"]
-    return ", ".join(parts)
+    return {"contributions": u["contributionsCollection"]["contributionCalendar"]["totalContributions"]}
 
 
 # ---------- ASCII orange ----------
@@ -66,7 +46,7 @@ def orange_art():
     Works in "char-width units": x = column, y = row * ASPECT, so circles come out round.
     """
     ASPECT = 2.2  # a character cell is about 2.2x taller than wide
-    ox, oy, R = 20.0, 24.6 * ASPECT - 17.5, 17.5  # orange centre and radius
+    ox, oy, R = 20.0, 24.0 * ASPECT - 17.5, 17.5  # orange centre and radius
     L = (-0.5, -0.62, 0.6)
     ln = math.sqrt(sum(v * v for v in L))
     L = tuple(v / ln for v in L)
@@ -118,23 +98,22 @@ def orange_art():
                 light *= 0.75
             row.append(("|" if kind == "stem" else None, kind, light))
         grid.append(row)
+    # caption under the orange, so first-time visitors know what Pulp is
+    label = "pulpnotes.com"
+    start = round(ox - len(label) / 2)
+    for i, ch in enumerate(label):
+        grid[ROWS - 1][start + i] = (ch, "label", 1.0)
     return grid
 
 
 # ---------- card text ----------
 
-W = 58  # info column width in characters
+W = 50  # info column width in characters
 
 
 def kv(key, value, width=W):
     dots = width - len(key) - len(value) - 5
     return [(". ", "dim"), (key, "key"), (": ", "dim"), ("." * max(1, dots) + " ", "dim"), (value, "val")]
-
-
-def kv2(k1, v1, k2, v2):
-    left = kv(k1, v1, 27)
-    right = kv(k2, v2, W - 28)[1:]
-    return left + [(" | ", "dim")] + right
 
 
 def section(title):
@@ -145,17 +124,12 @@ def blank():
     return [(".", "dim")]
 
 
-def card(stats, today):
+def card(stats):
     return [
         [("cesar@villegas ", "text"), ("─" * (W - 15), "dim")],
-        kv("OS", "macOS"),
-        kv("Host", "UC San Diego"),
-        kv("Kernel", "Data Science"),
-        kv("Location", "San Diego, CA"),
-        kv("Shell", "zsh"),
-        blank(),
-        kv("Languages.Programming", "TypeScript, Python, JavaScript"),
-        kv("Languages.Stack", "Next.js, React, Supabase, Docker"),
+        kv("Studying", "Data Science, UC San Diego"),
+        kv("Stack", "TypeScript, Python, Next.js"),
+        kv("Website", "cesarvillegas.me"),
         blank(),
         section("Projects"),
         kv("Pulp", "gamified notes with an AI tutor"),
@@ -166,13 +140,8 @@ def card(stats, today):
         kv("Agent Courtroom", "AI agents put on trial"),
         kv("Nialink", "Discord semantic search bot"),
         blank(),
-        section("Contact"),
-        kv("Website", "cesarvillegas.me"),
-        kv("GitHub", USER),
-        blank(),
-        section("GitHub Stats"),
-        kv2("Repos", str(stats["repos"]), "Contributions.Year", f"{stats['contributions']:,}"),
-        kv2("Commits", f"{stats['commits']:,}", "Uptime", uptime(stats["created"], today)),
+        section("GitHub"),
+        kv("Contributions", f"{stats['contributions']:,} this year"),
     ]
 
 
@@ -202,6 +171,8 @@ def art_cell(theme, kind, light):
     t = THEMES[theme]
     if kind == "stem":
         return "|", t["stem"]
+    if kind == "label":
+        return None, t["key"]
     ink = light if theme == "dark" else 0.2 + 0.8 * (1 - light)
     ch = RAMP[min(len(RAMP) - 1, max(1, round(ink * (len(RAMP) - 1))))]
     shades = t[kind]
@@ -220,8 +191,9 @@ def svg(theme, grid, lines):
     for r, row in enumerate(grid):
         y = PAD + LINE * r + FONT - 2
         runs, cur, buf = [], None, ""
-        for _, kind, light in row:
+        for stored, kind, light in row:
             ch, col = art_cell(theme, kind, light) if kind else (" ", None)
+            ch = ch or stored
             if ch == " ":
                 col = cur  # spaces join whatever run they are in
             if col != cur and buf:
@@ -246,14 +218,13 @@ def svg(theme, grid, lines):
 
 def main():
     stats = fetch_stats()
-    today = date.today()
     grid = orange_art()
-    lines = card(stats, today)
+    lines = card(stats)
     here = os.path.dirname(os.path.abspath(__file__))
     for theme in THEMES:
         with open(os.path.join(here, f"{theme}_mode.svg"), "w") as f:
             f.write(svg(theme, grid, lines))
-    print(stats, uptime(stats["created"], today))
+    print(stats)
 
 
 if __name__ == "__main__":

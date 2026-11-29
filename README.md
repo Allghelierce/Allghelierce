@@ -1,8 +1,10 @@
+<a href="https://pulpnotes.com">
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="dark_mode.svg">
   <source media="(prefers-color-scheme: light)" srcset="light_mode.svg">
   <img alt="Cesar Villegas, Data Science at UC San Diego. Projects: Pulp, Bioscope, Skein, Rotorscope, Penumbra, Agent Courtroom, Nialink." src="dark_mode.svg">
 </picture>
+</a>
 
 <p align="center">
   <a href="https://pulpnotes.com">Pulp</a> ·
