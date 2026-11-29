@@ -1,32 +1,11 @@
 #!/usr/bin/env python3
 """Builds dark_mode.svg and light_mode.svg: an ASCII orange next to a neofetch-style card.
 
-Stats come from the public GitHub API. Run: GITHUB_TOKEN=... python3 build.py
+Run: python3 build.py
 """
-import json
 import math
 import os
-import urllib.request
 from html import escape
-
-USER = "Allghelierce"
-
-# ---------- stats ----------
-
-QUERY = """query($login: String!) { user(login: $login) {
-  contributionsCollection { contributionCalendar { totalContributions } }
-} }"""
-
-
-def fetch_stats():
-    req = urllib.request.Request(
-        "https://api.github.com/graphql",
-        data=json.dumps({"query": QUERY, "variables": {"login": USER}}).encode(),
-        headers={"Authorization": f"bearer {os.environ['GITHUB_TOKEN']}", "User-Agent": "profile-readme"},
-    )
-    u = json.load(urllib.request.urlopen(req))["data"]["user"]
-    return {"contributions": u["contributionsCollection"]["contributionCalendar"]["totalContributions"]}
-
 
 # ---------- ASCII orange ----------
 
@@ -124,9 +103,9 @@ def blank():
     return [(".", "dim")]
 
 
-def card(stats):
+def card():
     return [
-        [("cesar@villegas ", "text"), ("─" * (W - 15), "dim")],
+        section("About"),
         kv("Studying", "Data Science, UC San Diego"),
         kv("Stack", "TypeScript, Python, Next.js"),
         kv("Website", "cesarvillegas.me"),
@@ -139,9 +118,6 @@ def card(stats):
         kv("Penumbra", "rocket-design learning tool"),
         kv("Agent Courtroom", "AI agents put on trial"),
         kv("Nialink", "Discord semantic search bot"),
-        blank(),
-        section("GitHub"),
-        kv("Contributions", f"{stats['contributions']:,} this year"),
     ]
 
 
@@ -217,14 +193,12 @@ def svg(theme, grid, lines):
 
 
 def main():
-    stats = fetch_stats()
     grid = orange_art()
-    lines = card(stats)
+    lines = card()
     here = os.path.dirname(os.path.abspath(__file__))
     for theme in THEMES:
         with open(os.path.join(here, f"{theme}_mode.svg"), "w") as f:
             f.write(svg(theme, grid, lines))
-    print(stats)
 
 
 if __name__ == "__main__":
